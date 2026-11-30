@@ -1,67 +1,477 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دفعات الكافي</title>
-  <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#78350f">
+<meta name="theme-color" content="#f97316">
+<title>ماركت الكافي</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui,Tahoma}
-body{margin:0;background:#fef3c7;padding:12px;padding-bottom:100px}
-header{background:#78350f;color:#fff;padding:16px;border-radius:18px;text-align:center}
-header h1{margin:0;font-size:26px}
-.card{background:#fff;border-radius:16px;padding:14px;margin:12px 0}
-input,select,button{width:100%;padding:13px;border-radius:12px;border:1px solid #ddd;margin-top:8px;font-size:16px}
-button{background:#b45309;color:#fff;border:0;font-weight:bold}
-button.del{background:#ef4444} button.edit{background:#f59e0b} button.blue{background:#0ea5e9} button.gray{background:#78716c}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
-.stat{background:#78350f;color:#fff;padding:12px;border-radius:14px}
-.stat b{display:block;font-size:18px}
-.item{border-bottom:1px solid #eee;padding:12px 0}
-.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;background:#fef3c7}
-.flex{display:flex;gap:8px;margin-top:8px} .flex button{margin:0}
-.check{color:#16a34a;font-weight:bold} .debt{color:#dc2626;font-weight:bold}
-.customerBtn{background:#fff7ed;color:#78350f;border:1px solid #fed7aa;padding:12px;margin-top:6px;text-align:right}
-.tabs{display:flex;gap:8px} .tabs button{background:#e7e5e4;color:#444} .tabs button.active{background:#78350f;color:#fff}
-#lockScreen{position:fixed;inset:0;background:#78350f;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center}
-#lockScreen input{text-align:center;font-size:22px}
-.hidden{display:none}
+:root{--main:#f97316;--dark:#c2410c;--light:#fff7ed}
+*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
+body{margin:0;background:#fdfbf7;color:#333;padding:12px 12px 82px}
+h2{text-align:center;font-size:18px}
+h3{font-size:16px}
+input,select,textarea,button{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd;border-radius:10px;font-size:14px;background:white}
+button{border:0;font-weight:bold;cursor:pointer}
+.orange{background:var(--main);color:white}
+.dark{background:var(--dark);color:white}
+.gray{background:#eee;color:#333}
+.red{background:#dc2626;color:white}
+.page{display:none}
+.page.active{display:block}
+.card,.box{background:white;padding:12px;border-radius:13px;margin:9px 0;border:1px solid #eee}
+.row{display:flex;gap:6px}
+.row>*{flex:1}
+.summary{background:#fff7ed;padding:10px;border-radius:12px;margin:9px 0}
+.line{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}
+.net{background:#fff0e4;color:#9a3412;text-align:center;padding:7px;border-radius:9px;font-weight:bold;font-size:15px;margin-top:7px}
+.saveBtn{background:var(--main);color:white;padding:9px;font-size:14px;border-radius:9px;margin-top:7px}
+.bottom{position:fixed;bottom:0;right:0;left:0;background:white;display:flex;gap:4px;padding:7px;border-top:1px solid #ddd;z-index:10}
+.bottom button{font-size:12px;padding:11px 3px;background:#eee;color:#333;margin:0}
+.bottom button.active{background:var(--main);color:white}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:12px}
+.modalBox{background:white;border-radius:15px;padding:15px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
+.worker{text-align:center}
+.small{font-size:12px;color:#777}
+.toast{display:none;position:fixed;top:12px;left:5%;width:90%;background:var(--dark);color:white;padding:13px;border-radius:12px;text-align:center;z-index:40}
 </style>
 </head>
 <body>
-<div id="lockScreen"><h1>☕ دفعات الكافي</h1><p>أدخل كلمة السر - الافتراضية 1234</p><input id="passInput" type="password" placeholder="••••"><button onclick="unlock()" style="background:#fff;color:#78350f">دخول</button></div>
-<header><h1>☕ دفعات الكافي</h1><p>ماركت الكافي</p></header>
-<div class="card stats"><div class="stat">دفعات<b id="totalPay">0</b></div><div class="stat">ديون<b id="totalDebt">0</b></div><div class="stat">باقي<b id="totalLeft">0</b></div><div class="stat">زبائن<b id="custCount">0</b></div></div>
-<div class="card">
-<div class="tabs"><button id="tabPay" class="active" onclick="setTab('pay')">💰 دفعة</button><button id="tabDebt" onclick="setTab('debt')">🧾 دين</button></div>
-<input id="name" placeholder="اسم الزبون *"><input id="phone" placeholder="رقم الجوال"><input id="amount" type="number" placeholder="المبلغ ₪ *">
-<div id="payFields"><select id="method"><option>نقداً</option><option>حوالة بنكية</option><option>PalPay</option><option>Jawwal Pay</option></select></div>
-<div id="debtFields" class="hidden"><input id="items" placeholder="شو أخذ؟"></div>
-<input id="note" placeholder="ملاحظة / رقم الحوالة"><input id="date" type="date">
-<button onclick="save()" id="saveBtn">💾 حفظ</button>
+
+<div id="toast" class="toast"></div>
+
+<section id="today" class="page active">
+<h2>🏪 ماركت الكافي</h2>
+<p class="small" style="text-align:center">حساب اليوم</p>
+<label>التاريخ</label>
+<input type="date" id="dateInput">
+
+<label>شغل اليوم</label>
+<input type="number" id="work" placeholder="مبلغ الشغل" oninput="calc()">
+
+<h3>💸 سلف العمال</h3>
+<div class="box">
+<select id="workerSelect"><option value="">اختار العامل</option></select>
+<input type="number" id="salafAmount" placeholder="مبلغ السلفة">
+<button class="orange" onclick="addSalaf()">إضافة سلفة +</button>
+<div id="salafList"></div>
+<div class="line"><b>إجمالي السلف</b><b id="salafTotal">0</b></div>
 </div>
-<div class="card"><input id="search" placeholder="🔍 ابحث..." oninput="render()"></div>
-<div class="card"><h3>👥 الزبائن</h3><div id="customers"></div></div>
-<div class="card"><h3>🧾 الحركات</h3><div id="list"></div></div>
-<div class="card"><h3>⚙️ الإعدادات</h3><input id="newPass" placeholder="كلمة سر جديدة"><button onclick="changePass()" class="blue">تغيير كلمة السر</button><button onclick="exportData()" style="background:#292524">📤 نسخة احتياطية</button></div>
+
+<label>🛒 المشتريات</label>
+<input type="number" id="buy" placeholder="مبلغ المشتريات" oninput="calc()">
+
+<div class="summary">
+<div class="line"><span>💰 الشغل</span><b id="vWork">0</b></div>
+<div class="line"><span>🛒 المشتريات</span><b id="vBuy">0</b></div>
+<div class="line"><span>💸 السلف</span><b id="vSalaf">0</b></div>
+<div class="net">الصافي اليوم: <span id="net">0</span> شيكل</div>
+</div>
+
+<button class="saveBtn" onclick="saveDay()">💾 حفظ حساب اليوم</button>
+<button class="gray" onclick="shareDay()">📤 إرسال فاتورة اليوم واتساب</button>
+</section>
+
+<section id="workers" class="page">
+<h2>👷 كشف العمال</h2>
+<button class="orange" onclick="openModal('addModal')">+ إضافة عامل جديد</button>
+<p class="small" style="text-align:center">الأيام تضاف تلقائياً عند حفظ الحساب، ويمكن تسجيل الغياب يدوياً.</p>
+<div id="workersList"></div>
+</section>
+
+<section id="archive" class="page">
+<h2>📁 الأرشيف</h2>
+<div class="box">
+<div class="line">إجمالي الشغل <b id="aWork">0</b></div>
+<div class="line">إجمالي المشتريات <b id="aBuy">0</b></div>
+<div class="line">إجمالي السلف <b id="aSalaf">0</b></div>
+<div class="net">صافي الكل: <span id="aNet">0</span> شيكل</div>
+</div>
+<div class="row">
+<button class="gray" onclick="filterDays(7)">أسبوع</button>
+<button class="gray" onclick="filterDays(30)">شهر</button>
+<button class="gray" onclick="filterDays(365)">السنة</button>
+<button class="gray" onclick="filterDays(0)">الكل</button>
+</div>
+<input id="searchDate" placeholder="ابحث بالتاريخ YYYY-MM-DD" oninput="renderArchive()">
+<div id="archiveList"></div>
+<button class="orange" onclick="shareArchive()">📤 إرسال فاتورة الأرشيف واتساب</button>
+<button class="gray" onclick="backup()">تنزيل نسخة احتياطية</button>
+<label>استرجاع نسخة احتياطية</label>
+<input type="file" id="restoreFile" accept=".json,application/json" onchange="restoreBackup(event)">
+</section>
+
+<section id="hisab" class="page">
+<h2>🧾 حساب تقسيم المربح</h2>
+<p class="small" style="text-align:center">المربح = الشغل - المشتريات فقط. السلف لا تُخصم هنا.</p>
+<div class="row">
+<button class="gray" onclick="hisabPeriod(1)">اليوم</button>
+<button class="gray" onclick="hisabPeriod(7)">أسبوع</button>
+<button class="gray" onclick="hisabPeriod(30)">شهر</button>
+</div>
+<label>من تاريخ</label>
+<input type="date" id="fromDate">
+<label>إلى تاريخ</label>
+<input type="date" id="toDate">
+<button class="orange" onclick="customHisab()">احسب الفترة</button>
+<div id="hisabResult"></div>
+<button class="gray" onclick="shareHisab()">📤 إرسال فاتورة تقسيم الأرباح واتساب</button>
+</section>
+
+<nav class="bottom">
+<button onclick="page('archive')" id="nav-archive">الأرشيف</button>
+<button onclick="page('workers')" id="nav-workers">العمال</button>
+<button onclick="page('hisab')" id="nav-hisab">حساب</button>
+<button class="active" onclick="page('today')" id="nav-today">اليوم</button>
+</nav>
+
+<div class="modal" id="addModal">
+<div class="modalBox">
+<h3>إضافة عامل</h3>
+<input id="wName" placeholder="اسم العامل *">
+<input id="wDaily" type="number" placeholder="اليومية *">
+<input id="wPhone" placeholder="رقم الجوال">
+<input id="wJob" placeholder="الوظيفة">
+<input id="wStart" type="date">
+<button class="orange" onclick="addWorker()">حفظ العامل</button>
+<button class="gray" onclick="closeModal('addModal')">إلغاء</button>
+</div>
+</div>
+
+<div class="modal" id="editModal">
+<div class="modalBox">
+<h3>تعديل العامل</h3>
+<input id="eName" placeholder="الاسم">
+<input id="eDaily" type="number" placeholder="اليومية">
+<input id="ePhone" placeholder="الجوال">
+<input id="eJob" placeholder="الوظيفة">
+<button class="orange" onclick="saveEdit()">حفظ التعديل</button>
+<button class="gray" onclick="closeModal('editModal')">إلغاء</button>
+</div>
+</div>
+
 <script>
-let data=JSON.parse(localStorage.getItem('kafi_v2')||'[]');let editId=null,currentTab='pay';let savedPass=localStorage.getItem('kafi_pass')||'1234';
-document.getElementById('date').value=new Date().toISOString().slice(0,10);
-function unlock(){if(document.getElementById('passInput').value===savedPass)document.getElementById('lockScreen').style.display='none';else alert('غلط')}
-function changePass(){let p=document.getElementById('newPass').value;if(p.length<4){alert('4 أرقام على الأقل');return}localStorage.setItem('kafi_pass',p);savedPass=p;alert('تم')}
-function setTab(t){currentTab=t;document.getElementById('tabPay').classList.toggle('active',t==='pay');document.getElementById('tabDebt').classList.toggle('active',t==='debt');document.getElementById('payFields').classList.toggle('hidden',t!=='pay');document.getElementById('debtFields').classList.toggle('hidden',t!=='debt');document.getElementById('saveBtn').innerText=t==='pay'?'💾 حفظ الدفعة':'💾 حفظ الدين'}
-function save(){let name=document.getElementById('name').value.trim();let amount=parseFloat(document.getElementById('amount').value);if(!name||!amount){alert('اكتب الاسم والمبلغ');return}let obj={id:editId||Date.now(),type:currentTab,name,phone:document.getElementById('phone').value,amount,method:currentTab==='pay'?document.getElementById('method').value:'دين',items:document.getElementById('items')?.value||'',note:document.getElementById('note').value,date:document.getElementById('date').value,matched:false};if(editId){data=data.map(d=>d.id===editId?{...obj,matched:d.matched}:d);editId=null}else data.unshift(obj);localStorage.setItem('kafi_v2',JSON.stringify(data));resetForm();render()}
-function resetForm(){['name','phone','amount','note'].forEach(i=>document.getElementById(i).value='');if(document.getElementById('items'))document.getElementById('items').value=''}
-function getBalance(n){let d=data.filter(x=>x.name===n);let debt=d.filter(x=>x.type==='debt').reduce((s,x)=>s+x.amount,0);let pay=d.filter(x=>x.type==='pay').reduce((s,x)=>s+x.amount,0);return{debt,pay,left:debt-pay}}
-function render(){let q=document.getElementById('search').value.toLowerCase();let pays=data.filter(d=>d.type==='pay').reduce((s,d)=>s+d.amount,0);let debts=data.filter(d=>d.type==='debt').reduce((s,d)=>s+d.amount,0);document.getElementById('totalPay').innerText=pays+' ₪';document.getElementById('totalDebt').innerText=debts+' ₪';document.getElementById('totalLeft').innerText=(debts-pays)+' ₪';let names=[...new Set(data.map(d=>d.name))];document.getElementById('custCount').innerText=names.length;document.getElementById('customers').innerHTML=names.filter(n=>n.toLowerCase().includes(q)).map(n=>{let b=getBalance(n);return `<button class="customerBtn" onclick="showCustomer('${n}')">👤 ${n} | دين ${b.debt} | دفع ${b.pay} | الباقي <b>${b.left} ₪</b></button>`}).join('')||'لا يوجد';let filtered=data.filter(d=>d.name.toLowerCase().includes(q));document.getElementById('list').innerHTML=filtered.map(d=>`<div class="item"><b>${d.name}</b> - ${d.amount} ₪ <span class="badge">${d.type==='debt'?'🧾 دين':'💰 '+d.method}</span> ${d.matched?'<span class="check">✓ مطابقة</span>':''}<br><small>${d.date} | ${d.items||''} ${d.note||''}</small><div class="flex"><button class="edit" onclick="editItem(${d.id})">تعديل</button><button class="blue" onclick="toggleMatch(${d.id})">مطابقة</button><button class="del" onclick="delItem(${d.id})">حذف</button></div></div>`).join('')||'لا يوجد'}
-function showCustomer(n){let b=getBalance(n);let t=`كشف حساب - ماركت الكافي\nالزبون: ${n}\nدين: ${b.debt} ₪\nدفع: ${b.pay} ₪\nالباقي: ${b.left} ₪`;if(confirm(t+'\n\nتبعت واتساب؟')){let ph=data.find(d=>d.name===n)?.phone||'';window.open('https://wa.me/'+ph.replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(t))}}
-function editItem(id){let d=data.find(x=>x.id===id);editId=id;setTab(d.type);document.getElementById('name').value=d.name;document.getElementById('phone').value=d.phone;document.getElementById('amount').value=d.amount;if(d.type==='pay')document.getElementById('method').value=d.method;if(document.getElementById('items'))document.getElementById('items').value=d.items||'';document.getElementById('note').value=d.note;document.getElementById('date').value=d.date;window.scrollTo({top:0,behavior:'smooth'})}
-function delItem(id){if(confirm('حذف؟')){data=data.filter(d=>d.id!==id);localStorage.setItem('kafi_v2',JSON.stringify(data));render()}}
-function toggleMatch(id){data=data.map(d=>d.id===id?{...d,matched:!d.matched}:d);localStorage.setItem('kafi_v2',JSON.stringify(data));render()}
-function exportData(){let b=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kafi-backup.json';a.click()}
-render();
+"use strict";
+const $=id=>document.getElementById(id);
+const today=()=>{
+ let d=new Date();
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+};
+const num=v=>Number(v)||0;
+
+let workers=[],days=[],attendance=[],salafs=[];
+let editId=null,filterFrom=null,filterTo=null;
+let hisabFrom=today(),hisabTo=today();
+
+function notify(m){
+ $('toast').textContent=m;
+ $('toast').style.display='block';
+ setTimeout(()=>$('toast').style.display='none',2500);
+}
+function load(key,def){
+ try{return JSON.parse(localStorage.getItem(key))??def}
+ catch(e){return def}
+}
+function save(key,value){
+ try{
+  localStorage.setItem(key,JSON.stringify(value));
+  return true;
+ }catch(e){
+  notify('الذاكرة ممتلئة، خذ نسخة احتياطية');
+  return false;
+ }
+}
+function page(p){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.bottom button').forEach(x=>x.classList.remove('active'));
+ $(p).classList.add('active');
+ $('nav-'+p).classList.add('active');
+ if(p==='workers')renderWorkers();
+ if(p==='archive')renderArchive();
+ if(p==='hisab')renderHisab();
+ window.scrollTo(0,0);
+}
+function openModal(id){$(id).style.display='flex'}
+function closeModal(id){$(id).style.display='none'}
+function fmt(d){return d.split('-').reverse().join('-')}
+function dayName(d){
+ let x=new Date(d+'T12:00:00');
+ return ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][x.getDay()];
+}
+function calc(){
+ let w=num($('work').value),b=num($('buy').value);
+ let st=salafs.reduce((a,x)=>a+x.amount,0);
+ $('vWork').textContent=w;
+ $('vBuy').textContent=b;
+ $('vSalaf').textContent=st;
+ $('salafTotal').textContent=st;
+ $('net').textContent=w-b-st;
+}
+function loadDay(){
+ let d=$('dateInput').value||today();
+ let old=days.find(x=>x.date===d);
+ $('work').value=old?old.work:'';
+ $('buy').value=old?old.buy:'';
+ salafs=old?(old.salafList||[]).map(x=>({...x})):[];
+ renderSalafs();
+ calc();
+}
+function renderSalafs(){
+ $('salafList').innerHTML='';
+ salafs.forEach((s,i)=>{
+  let div=document.createElement('div');
+  div.className='line';
+  let span=document.createElement('span');
+  span.textContent=s.workerName+' - '+s.amount+' شيكل';
+  let btn=document.createElement('button');
+  btn.textContent='حذف';
+  btn.className='red';
+  btn.style.width='60px';
+  btn.onclick=()=>{
+   salafs.splice(i,1);
+   renderSalafs();
+   calc();
+  };
+  div.append(span,btn);
+  $('salafList').append(div);
+ });
+}
+function addSalaf(){
+ let id=Number($('workerSelect').value);
+ let w=workers.find(x=>x.id===id);
+ let amount=num($('salafAmount').value);
+ if(!w){notify('اختار العامل');return}
+ if(amount<=0){notify('اكتب مبلغ السلفة');return}
+ salafs.push({workerId:id,workerName:w.name,amount});
+ $('salafAmount').value='';
+ renderSalafs();
+ calc();
+ notify('تمت إضافة السلفة');
+}
+function saveDay(){
+ let date=$('dateInput').value||today();
+ let work=num($('work').value),buy=num($('buy').value);
+ let totalSalaf=salafs.reduce((a,x)=>a+x.amount,0);
+ let record={date,work,buy,salafList:salafs.map(x=>({...x})),totalSalaf,net:work-buy-totalSalaf};
+ days=days.filter(x=>x.date!==date);
+ days.push(record);
+ days.sort((a,b)=>b.date.localeCompare(a.date));
+ if(!save('kafi_days',days))return;
+ workers.forEach(w=>{
+  if(date<(w.start||'0000-00-00'))return;
+  let rec=attendance.find(a=>a.workerId===w.id&&a.date===date);
+  if(!rec)attendance.push({workerId:w.id,workerName:w.name,date,status:'present',auto:true});
+ });
+ if(!save('kafi_attendance',attendance))return;
+ notify('تم حفظ حساب اليوم بنجاح');
+ renderWorkers();
+ renderArchive();
+}
+function addWorker(){
+ let name=$('wName').value.trim();
+ let daily=num($('wDaily').value);
+ if(!name||daily<=0){notify('أدخل الاسم واليومية');return}
+ workers.push({id:Date.now()+Math.floor(Math.random()*1000),name,daily,phone:$('wPhone').value,job:$('wJob').value,start:$('wStart').value||today(),lastPaid:''});
+ if(!save('kafi_workers',workers))return;
+ ['wName','wDaily','wPhone','wJob','wStart'].forEach(x=>$(x).value='');
+ closeModal('addModal');
+ renderWorkers();renderSelect();
+ notify('تم إضافة العامل');
+}
+function stats(w){
+ let last=w.lastPaid||'0000-00-00';
+ let present=0,absent=0,salaf=0;
+ attendance.forEach(a=>{
+  if(a.workerId!==w.id||a.date<=last)return;
+  if(a.status==='present')present++;
+  else if(a.status==='absent')absent++;
+ });
+ days.forEach(d=>{
+  if(d.date<=last)return;
+  (d.salafList||[]).forEach(s=>{
+   if(s.workerId===w.id)salaf+=num(s.amount);
+  });
+ });
+ let total=present*num(w.daily);
+ return {present,absent,salaf,total,remain:total-salaf};
+}
+function renderSelect(){
+ let s=$('workerSelect'),v=s.value;
+ s.innerHTML='<option value="">اختار العامل</option>';
+ workers.forEach(w=>{
+  let o=document.createElement('option');
+  o.value=w.id;o.textContent=w.name;s.append(o);
+ });
+ s.value=v;
+}
+function renderWorkers(){
+ renderSelect();
+ $('workersList').innerHTML='';
+ if(!workers.length){$('workersList').textContent='لا يوجد عمال';return}
+ workers.forEach(w=>{
+  let st=stats(w),div=document.createElement('div');
+  div.className='card worker';
+  let title=document.createElement('b');title.textContent=w.name;
+  let info=document.createElement('p');
+  info.textContent='اليومية: '+w.daily+' | أيام العمل: '+st.present+' | الغياب: '+st.absent;
+  let money=document.createElement('p');
+  money.textContent='السلف: '+st.salaf+' | المستحق: '+st.remain+' شيكل';
+  let buttons=document.createElement('div');buttons.className='row';
+  buttons.append(makeButton('غياب','red',()=>addAbsent(w.id)),makeButton('تعديل','gray',()=>openEdit(w.id)),makeButton('تم الدفع','orange',()=>paidWorker(w.id)),makeButton('واتساب','gray',()=>shareWorker(w.id)),makeButton('حذف','red',()=>deleteWorker(w.id)));
+  div.append(title,info,money,buttons);
+  $('workersList').append(div);
+ });
+}
+function makeButton(text,cls,fn){
+ let b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b;
+}
+function addAbsent(id){
+ let date=$('dateInput').value||today();
+ attendance=attendance.filter(a=>!(a.workerId===id&&a.date===date));
+ let w=workers.find(x=>x.id===id);
+ attendance.push({workerId:id,workerName:w.name,date,status:'absent'});
+ if(save('kafi_attendance',attendance)){renderWorkers();notify('تم تسجيل الغياب')}
+}
+function openEdit(id){
+ let w=workers.find(x=>x.id===id);if(!w)return;
+ editId=id;
+ $('eName').value=w.name;$('eDaily').value=w.daily;
+ $('ePhone').value=w.phone||'';$('eJob').value=w.job||'';
+ openModal('editModal');
+}
+function saveEdit(){
+ let w=workers.find(x=>x.id===editId);if(!w)return;
+ if(!$('eName').value.trim()||num($('eDaily').value)<=0){notify('تأكد من الاسم واليومية');return}
+ w.name=$('eName').value.trim();w.daily=num($('eDaily').value);
+ w.phone=$('ePhone').value;w.job=$('eJob').value;
+ if(save('kafi_workers',workers)){closeModal('editModal');renderWorkers();notify('تم التعديل')}
+}
+function paidWorker(id){
+ let w=workers.find(x=>x.id===id),st=stats(w);
+ if(!confirm('تأكيد دفع '+st.remain+' شيكل للعامل '+w.name+'؟'))return;
+ w.lastPaid=today();
+ if(save('kafi_workers',workers)){renderWorkers();notify('تم تسجيل الدفع')}
+}
+function deleteWorker(id){
+ if(!confirm('هل أنت متأكد من حذف العامل؟'))return;
+ workers=workers.filter(w=>w.id!==id);
+ attendance=attendance.filter(a=>a.workerId!==id);
+ if(save('kafi_workers',workers)&&save('kafi_attendance',attendance)){renderWorkers();renderSelect();notify('تم حذف العامل')}
+}
+function whatsapp(t){
+ location.href='https://wa.me/?text='+encodeURIComponent(t);
+}
+function shareWorker(id){
+ let w=workers.find(x=>x.id===id),s=stats(w);
+ whatsapp('🧾 كشف العامل - ماركت الكافي\nالعامل: '+w.name+'\nاليومية: '+w.daily+'\nأيام العمل: '+s.present+'\nالغياب: '+s.absent+'\nالسلف: '+s.salaf+'\nالمستحق: '+s.remain+' شيكل');
+}
+function shareDay(){
+ let w=num($('work').value),b=num($('buy').value);
+ let st=salafs.reduce((a,x)=>a+x.amount,0);
+ whatsapp('🧾 فاتورة اليوم - ماركت الكافي\nالتاريخ: '+fmt($('dateInput').value)+'\nالشغل: '+w+' شيكل\nالمشتريات: '+b+' شيكل\nالسلف: '+st+' شيكل\nالصافي: '+(w-b-st)+' شيكل');
+}
+function filterDays(n){
+ if(!n){filterFrom=null;filterTo=null}
+ else{
+  let d=new Date();d.setDate(d.getDate()-n+1);
+  filterFrom=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  filterTo=today();
+ }
+ renderArchive();
+}
+function renderArchive(){
+ let q=$('searchDate').value.trim();
+ let rows=days.filter(d=>{
+  if(q&&!d.date.includes(q)&&fmt(d.date)!==q)return false;
+  if(!q&&filterFrom&&(d.date<filterFrom||d.date>filterTo))return false;
+  return true;
+ });
+ let w=0,b=0,s=0,n=0;
+ rows.forEach(d=>{w+=num(d.work);b+=num(d.buy);s+=num(d.totalSalaf);n+=num(d.work)-num(d.buy)-num(d.totalSalaf)});
+ $('aWork').textContent=w+' شيكل';$('aBuy').textContent=b+' شيكل';
+ $('aSalaf').textContent=s+' شيكل';$('aNet').textContent=n;
+ $('archiveList').innerHTML='';
+ rows.forEach(d=>{
+  let div=document.createElement('div');div.className='card';
+  let title=document.createElement('b');title.textContent=dayName(d.date)+' | '+fmt(d.date);
+  let p=document.createElement('p');p.textContent='الشغل: '+d.work+' | المشتريات: '+d.buy+' | السلف: '+d.totalSalaf;
+  let net=document.createElement('p');net.textContent='الصافي: '+(num(d.work)-num(d.buy)-num(d.totalSalaf))+' شيكل';
+  let buttons=document.createElement('div');buttons.className='row';
+  buttons.append(makeButton('عرض / تعديل','orange',()=>{$('dateInput').value=d.date;loadDay();page('today')}),makeButton('إرسال الفاتورة','gray',()=>shareArchiveDay(d)));
+  div.append(title,p,net,buttons);$('archiveList').append(div);
+ });
+ if(!rows.length)$('archiveList').textContent='لا توجد أيام';
+}
+function shareArchiveDay(d){
+ let st=d.totalSalaf||0;
+ let t='🧾 فاتورة يوم - ماركت الكافي\nالتاريخ: '+fmt(d.date)+'\nالشغل: '+d.work+'\nالمشتريات: '+d.buy+'\nالسلف: '+st+'\nالصافي: '+(num(d.work)-num(d.buy)-num(st))+' شيكل';
+ (d.salafList||[]).forEach(s=>{t+='\n'+s.workerName+': '+s.amount+' شيكل'});
+ whatsapp(t);
+}
+function shareArchive(){
+ let w=0,b=0,s=0,n=0;
+ days.forEach(d=>{w+=num(d.work);b+=num(d.buy);s+=num(d.totalSalaf);n+=num(d.work)-num(d.buy)-num(d.totalSalaf)});
+ whatsapp('📁 فاتورة الأرشيف - ماركت الكافي\nالشغل: '+w+'\nالمشتريات: '+b+'\nالسلف: '+s+'\nالصافي: '+n+' شيكل');
+}
+function hisabPeriod(n){
+ let f=new Date();f.setDate(f.getDate()-n+1);
+ hisabFrom=f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0');
+ hisabTo=today();$('fromDate').value=hisabFrom;$('toDate').value=hisabTo;renderHisab();
+}
+function customHisab(){
+ let f=$('fromDate').value,t=$('toDate').value;
+ if(!f||!t||f>t){notify('تأكد من التاريخين');return}
+ hisabFrom=f;hisabTo=t;renderHisab();
+}
+function hisabData(){
+ let rows=days.filter(d=>d.date>=hisabFrom&&d.date<=hisabTo);
+ let work=0,buy=0;
+ rows.forEach(d=>{work+=num(d.work);buy+=num(d.buy)});
+ let profit=work-buy;
+ return {rows,work,buy,profit,half:profit/2};
+}
+function renderHisab(){
+ let x=hisabData();
+ $('hisabResult').innerHTML='<div class="box"><h3>الفترة: '+fmt(hisabFrom)+' إلى '+fmt(hisabTo)+'</h3><div class="line">مجموع الشغل <b>'+x.work+'</b></div><div class="line">المشتريات <b>- '+x.buy+'</b></div><div class="net">المربح: '+x.profit+' شيكل</div><div class="line">أبو فارس <b>'+x.half+' شيكل</b></div><div class="line">أبو لطفي <b>'+x.half+' شيكل</b></div><p class="small">السلف لا تُخصم من هذا الحساب.</p></div>';
+}
+function shareHisab(){
+ let x=hisabData();
+ whatsapp('🧾 فاتورة تقسيم المربح - ماركت الكافي\nالفترة: '+fmt(hisabFrom)+' إلى '+fmt(hisabTo)+'\nالشغل: '+x.work+'\nالمشتريات: '+x.buy+'\nالمربح: '+x.profit+'\nأبو فارس: '+x.half+' شيكل\nأبو لطفي: '+x.half+' شيكل\nالسلف غير مخصومة.');
+}
+function backup(){
+ let data={workers,days,attendance};
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kafi-backup.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ notify('تم تجهيز النسخة الاحتياطية');
+}
+function restoreBackup(e){
+ let file=e.target.files[0];if(!file)return;
+ let r=new FileReader();
+ r.onload=()=>{
+  try{
+   let d=JSON.parse(r.result);
+   if(!Array.isArray(d.workers)||!Array.isArray(d.days)||!Array.isArray(d.attendance))throw Error();
+   if(!confirm('سيتم استبدال البيانات الحالية بالنسخة الاحتياطية. متابعة؟'))return;
+   workers=d.workers;days=d.days;attendance=d.attendance;
+   if(save('kafi_workers',workers)&&save('kafi_days',days)&&save('kafi_attendance',attendance)){
+    renderWorkers();renderSelect();renderArchive();notify('تم استرجاع البيانات');
+   }
+  }catch(err){notify('ملف النسخة الاحتياطية غير صالح')}
+ };
+ r.readAsText(file);
+}
+function init(){
+ workers=load('kafi_workers',[]);
+ days=load('kafi_days',[]);
+ attendance=load('kafi_attendance',[]);
+ $('dateInput').value=today();
+ $('dateInput').addEventListener('change',loadDay);
+ loadDay();renderSelect();renderWorkers();renderArchive();
+ $('fromDate').value=today();$('toDate').value=today();renderHisab();
+}
+init();
 </script>
 </body>
 </html>
