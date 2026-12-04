@@ -1,477 +1,121 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f97316">
-<title>ماركت الكافي</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رواق - منظومة العمل</title>
 <style>
-:root{--main:#f97316;--dark:#c2410c;--light:#fff7ed}
-*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
-body{margin:0;background:#fdfbf7;color:#333;padding:12px 12px 82px}
-h2{text-align:center;font-size:18px}
-h3{font-size:16px}
-input,select,textarea,button{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd;border-radius:10px;font-size:14px;background:white}
-button{border:0;font-weight:bold;cursor:pointer}
-.orange{background:var(--main);color:white}
-.dark{background:var(--dark);color:white}
-.gray{background:#eee;color:#333}
-.red{background:#dc2626;color:white}
-.page{display:none}
-.page.active{display:block}
-.card,.box{background:white;padding:12px;border-radius:13px;margin:9px 0;border:1px solid #eee}
-.row{display:flex;gap:6px}
-.row>*{flex:1}
-.summary{background:#fff7ed;padding:10px;border-radius:12px;margin:9px 0}
-.line{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}
-.net{background:#fff0e4;color:#9a3412;text-align:center;padding:7px;border-radius:9px;font-weight:bold;font-size:15px;margin-top:7px}
-.saveBtn{background:var(--main);color:white;padding:9px;font-size:14px;border-radius:9px;margin-top:7px}
-.bottom{position:fixed;bottom:0;right:0;left:0;background:white;display:flex;gap:4px;padding:7px;border-top:1px solid #ddd;z-index:10}
-.bottom button{font-size:12px;padding:11px 3px;background:#eee;color:#333;margin:0}
-.bottom button.active{background:var(--main);color:white}
-.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:12px}
-.modalBox{background:white;border-radius:15px;padding:15px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
-.worker{text-align:center}
-.small{font-size:12px;color:#777}
-.toast{display:none;position:fixed;top:12px;left:5%;width:90%;background:var(--dark);color:white;padding:13px;border-radius:12px;text-align:center;z-index:40}
+*{box-sizing:border-box;font-family:system-ui,Tahoma}body{margin:0;background:#FFF7ED;color:#1c1917}
+header{background:#7c2d12;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-weight:900;font-size:22px} .logo small{display:block;font-size:11px;font-weight:400;opacity:.9}
+.wrap{max-width:520px;margin:auto;padding:12px}
+.card{background:#fff;border:1px solid #fed7aa;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+h2{margin:0 0 10px;font-size:18px}h3{margin:12px 0 6px;font-size:15px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e7e5e4;border-radius:10px;margin:5px 0;font-size:15px;background:#fff}
+button{border:0;border-radius:10px;padding:12px;cursor:pointer;font-weight:700;font-size:15px}
+.btn{background:#ea580c;color:#fff;width:100%}.btn2{background:#f5f5f4;width:100%;margin-top:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.box{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;text-align:center;cursor:pointer}
+.box b{display:block;font-size:16px}.box span{font-size:22px;font-weight:900;color:#ea580c}.box small{color:#78716c}
+.profit{background:#16a34a;color:#fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:12px}.profit b{font-size:30px}
+.row{display:flex;gap:8px}.row>*{flex:1}.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #e7e5e4}
+.badge{background:#ffedd5;padding:3px 8px;border-radius:20px;font-size:12px}.small{font-size:12px;color:#78716c}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e7e5e4;display:flex;padding:8px;max-width:520px;margin:auto}.nav button{flex:1;background:0;font-size:13px}.nav button.on{color:#ea580c}
+.hidden{display:none}.wa{background:#22c55e;color:#fff}.del{background:#fee2e2;color:#dc2626;padding:6px 10px}
+.topbar{background:#ea580c;color:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:900;font-size:18px;cursor:pointer;margin-bottom:12px}
 </style>
 </head>
 <body>
+<header><div class="logo">☕ رواق<small>منظومة الجهاز - بائع التطبيق</small></div><div id="clock">--:--</div></header>
+<div class="wrap" style="padding-bottom:90px">
 
-<div id="toast" class="toast"></div>
+<!-- الرئيسية -->
+<div id="p-home">
+<div class="topbar" onclick="quickAdd()">+ بار خاص للعمل</div>
+<div class="grid3">
+<div class="box" onclick="show('sales')"><b>شغل اليوم</b><span id="hSales">0</span><small>شيكل</small><br><small id="hSalesTime">--:--</small></div>
+<div class="box" onclick="show('rent')"><b>إيجارات</b><span id="hRent">0</span><small>شيكل</small><br><small id="hRentTime">--:--</small></div>
+<div class="box" onclick="show('buy')"><b>مشتريات</b><span id="hBuy">0</span><small>شيكل</small><br><small id="hBuyTime">--:--</small></div>
+</div>
+<div class="profit" style="margin-top:10px"><div>صافي ربح اليوم</div><b id="hProfit">0 ₪</b><div class="small" style="color:#fff">مبيعات + إيجارات - مشتريات - استهلاك</div></div>
 
-<section id="today" class="page active">
-<h2>🏪 ماركت الكافي</h2>
-<p class="small" style="text-align:center">حساب اليوم</p>
-<label>التاريخ</label>
-<input type="date" id="dateInput">
-
-<label>شغل اليوم</label>
-<input type="number" id="work" placeholder="مبلغ الشغل" oninput="calc()">
-
-<h3>💸 سلف العمال</h3>
-<div class="box">
-<select id="workerSelect"><option value="">اختار العامل</option></select>
-<input type="number" id="salafAmount" placeholder="مبلغ السلفة">
-<button class="orange" onclick="addSalaf()">إضافة سلفة +</button>
-<div id="salafList"></div>
-<div class="line"><b>إجمالي السلف</b><b id="salafTotal">0</b></div>
+<div class="card"><h2>شغل اليوم <span class="badge" id="todayDate"></span></h2>
+<input id="saleItem" placeholder="مثال: شغل اليوم - قهوة / معسل">
+<div class="row"><input id="saleAmt" type="number" placeholder="المبلغ ₪"><input id="saleWorker" placeholder="اسم العامل"></div>
+<button class="btn" onclick="addSale()">+ إضافة شغل اليوم</button>
+<div id="salesList"></div>
 </div>
 
-<label>🛒 المشتريات</label>
-<input type="number" id="buy" placeholder="مبلغ المشتريات" oninput="calc()">
-
-<div class="summary">
-<div class="line"><span>💰 الشغل</span><b id="vWork">0</b></div>
-<div class="line"><span>🛒 المشتريات</span><b id="vBuy">0</b></div>
-<div class="line"><span>💸 السلف</span><b id="vSalaf">0</b></div>
-<div class="net">الصافي اليوم: <span id="net">0</span> شيكل</div>
+<div class="card"><h2>مشتريات اليوم</h2>
+<select id="buyItem"></select>
+<div class="row"><input id="buyQty" type="number" placeholder="الكمية"><input id="buyPrice" type="number" placeholder="السعر ₪"></div>
+<button class="btn" onclick="addBuy()">+ إضافة مشتريات - بتزيد المخزون تلقائيا</button>
+<div id="buyList"></div>
 </div>
 
-<button class="saveBtn" onclick="saveDay()">💾 حفظ حساب اليوم</button>
-<button class="gray" onclick="shareDay()">📤 إرسال فاتورة اليوم واتساب</button>
-</section>
-
-<section id="workers" class="page">
-<h2>👷 كشف العمال</h2>
-<button class="orange" onclick="openModal('addModal')">+ إضافة عامل جديد</button>
-<p class="small" style="text-align:center">الأيام تضاف تلقائياً عند حفظ الحساب، ويمكن تسجيل الغياب يدوياً.</p>
-<div id="workersList"></div>
-</section>
-
-<section id="archive" class="page">
-<h2>📁 الأرشيف</h2>
-<div class="box">
-<div class="line">إجمالي الشغل <b id="aWork">0</b></div>
-<div class="line">إجمالي المشتريات <b id="aBuy">0</b></div>
-<div class="line">إجمالي السلف <b id="aSalaf">0</b></div>
-<div class="net">صافي الكل: <span id="aNet">0</span> شيكل</div>
-</div>
-<div class="row">
-<button class="gray" onclick="filterDays(7)">أسبوع</button>
-<button class="gray" onclick="filterDays(30)">شهر</button>
-<button class="gray" onclick="filterDays(365)">السنة</button>
-<button class="gray" onclick="filterDays(0)">الكل</button>
-</div>
-<input id="searchDate" placeholder="ابحث بالتاريخ YYYY-MM-DD" oninput="renderArchive()">
-<div id="archiveList"></div>
-<button class="orange" onclick="shareArchive()">📤 إرسال فاتورة الأرشيف واتساب</button>
-<button class="gray" onclick="backup()">تنزيل نسخة احتياطية</button>
-<label>استرجاع نسخة احتياطية</label>
-<input type="file" id="restoreFile" accept=".json,application/json" onchange="restoreBackup(event)">
-</section>
-
-<section id="hisab" class="page">
-<h2>🧾 حساب تقسيم المربح</h2>
-<p class="small" style="text-align:center">المربح = الشغل - المشتريات فقط. السلف لا تُخصم هنا.</p>
-<div class="row">
-<button class="gray" onclick="hisabPeriod(1)">اليوم</button>
-<button class="gray" onclick="hisabPeriod(7)">أسبوع</button>
-<button class="gray" onclick="hisabPeriod(30)">شهر</button>
-</div>
-<label>من تاريخ</label>
-<input type="date" id="fromDate">
-<label>إلى تاريخ</label>
-<input type="date" id="toDate">
-<button class="orange" onclick="customHisab()">احسب الفترة</button>
-<div id="hisabResult"></div>
-<button class="gray" onclick="shareHisab()">📤 إرسال فاتورة تقسيم الأرباح واتساب</button>
-</section>
-
-<nav class="bottom">
-<button onclick="page('archive')" id="nav-archive">الأرشيف</button>
-<button onclick="page('workers')" id="nav-workers">العمال</button>
-<button onclick="page('hisab')" id="nav-hisab">حساب</button>
-<button class="active" onclick="page('today')" id="nav-today">اليوم</button>
-</nav>
-
-<div class="modal" id="addModal">
-<div class="modalBox">
-<h3>إضافة عامل</h3>
-<input id="wName" placeholder="اسم العامل *">
-<input id="wDaily" type="number" placeholder="اليومية *">
-<input id="wPhone" placeholder="رقم الجوال">
-<input id="wJob" placeholder="الوظيفة">
-<input id="wStart" type="date">
-<button class="orange" onclick="addWorker()">حفظ العامل</button>
-<button class="gray" onclick="closeModal('addModal')">إلغاء</button>
+<div class="card"><h2>فاتورة اليوم</h2><div class="small">كل يوم فاتورة منفصلة - قابلة للتعديل والحفظ والإرسال</div>
+<textarea id="invNote" rows="3" placeholder="ملاحظات الفاتورة..."></textarea>
+<div class="row"><button class="btn" onclick="saveInv()">💾 حفظ فاتورة اليوم</button><button class="btn wa" onclick="sendWA()">📲 واتساب</button></div>
+<div id="invList"></div>
 </div>
 </div>
 
-<div class="modal" id="editModal">
-<div class="modalBox">
-<h3>تعديل العامل</h3>
-<input id="eName" placeholder="الاسم">
-<input id="eDaily" type="number" placeholder="اليومية">
-<input id="ePhone" placeholder="الجوال">
-<input id="eJob" placeholder="الوظيفة">
-<button class="orange" onclick="saveEdit()">حفظ التعديل</button>
-<button class="gray" onclick="closeModal('editModal')">إلغاء</button>
+<!-- المخزون -->
+<div id="p-stock" class="hidden">
+<div class="card"><h2>المخزون - قائمة منسدلة بأنواع المخزون</h2>
+<div class="row"><input id="newItem" placeholder="صنف جديد..."><button class="btn" onclick="addItem()">+ إضافة صنف</button></div>
+<div id="stockList"></div></div>
+<div class="card"><h2>ما استهلك في اليوم</h2><div class="small">الاستهلاك بينخصم تلقائيا من المخزون وبينضاف للتقارير</div>
+<select id="useItem"></select><input id="useQty" type="number" placeholder="كم استهلكت؟">
+<button class="btn" onclick="addUse()">خصم من المخزون تلقائيا</button><div id="useList"></div></div>
 </div>
+
+<!-- الإيجارات -->
+<div id="p-rent" class="hidden">
+<div class="card"><h2>صفحة الإيجارات</h2><div class="small">مثال: إيجار 15 كرسي في اليوم - إيجار تلقائي كل يوم</div>
+<input id="rentName" placeholder="مثال: إيجار 15 كرسي"><div class="row"><input id="rentTotal" type="number" placeholder="المبلغ الكلي ₪"><input id="rentPaid" type="number" placeholder="المدفوع ₪"></div>
+<button class="btn" onclick="addRent()">+ إضافة إيجار جديد</button><div id="rentList"></div></div>
 </div>
+
+<!-- العمال -->
+<div id="p-workers" class="hidden">
+<div class="card"><h2>مبيعات - قائمة بأسماء العمال</h2><div class="small">كل عامل له صفحة وفاتورة لحاله</div>
+<div class="row"><input id="wName" placeholder="اسم العامل"><button class="btn" onclick="addWorker()">+ عامل</button></div><div id="workerList"></div></div>
+</div>
+
+</div>
+<nav class="nav"><button class="on" onclick="show('home',this)">🏠 الرئيسية</button><button onclick="show('stock',this)">📦 المخزون</button><button onclick="show('rent',this)">🪑 إيجارات</button><button onclick="show('workers',this)">👷 العمال</button></nav>
 
 <script>
-"use strict";
-const $=id=>document.getElementById(id);
-const today=()=>{
- let d=new Date();
- return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-};
-const num=v=>Number(v)||0;
-
-let workers=[],days=[],attendance=[],salafs=[];
-let editId=null,filterFrom=null,filterTo=null;
-let hisabFrom=today(),hisabTo=today();
-
-function notify(m){
- $('toast').textContent=m;
- $('toast').style.display='block';
- setTimeout(()=>$('toast').style.display='none',2500);
-}
-function load(key,def){
- try{return JSON.parse(localStorage.getItem(key))??def}
- catch(e){return def}
-}
-function save(key,value){
- try{
-  localStorage.setItem(key,JSON.stringify(value));
-  return true;
- }catch(e){
-  notify('الذاكرة ممتلئة، خذ نسخة احتياطية');
-  return false;
- }
-}
-function page(p){
- document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
- document.querySelectorAll('.bottom button').forEach(x=>x.classList.remove('active'));
- $(p).classList.add('active');
- $('nav-'+p).classList.add('active');
- if(p==='workers')renderWorkers();
- if(p==='archive')renderArchive();
- if(p==='hisab')renderHisab();
- window.scrollTo(0,0);
-}
-function openModal(id){$(id).style.display='flex'}
-function closeModal(id){$(id).style.display='none'}
-function fmt(d){return d.split('-').reverse().join('-')}
-function dayName(d){
- let x=new Date(d+'T12:00:00');
- return ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][x.getDay()];
-}
-function calc(){
- let w=num($('work').value),b=num($('buy').value);
- let st=salafs.reduce((a,x)=>a+x.amount,0);
- $('vWork').textContent=w;
- $('vBuy').textContent=b;
- $('vSalaf').textContent=st;
- $('salafTotal').textContent=st;
- $('net').textContent=w-b-st;
-}
-function loadDay(){
- let d=$('dateInput').value||today();
- let old=days.find(x=>x.date===d);
- $('work').value=old?old.work:'';
- $('buy').value=old?old.buy:'';
- salafs=old?(old.salafList||[]).map(x=>({...x})):[];
- renderSalafs();
- calc();
-}
-function renderSalafs(){
- $('salafList').innerHTML='';
- salafs.forEach((s,i)=>{
-  let div=document.createElement('div');
-  div.className='line';
-  let span=document.createElement('span');
-  span.textContent=s.workerName+' - '+s.amount+' شيكل';
-  let btn=document.createElement('button');
-  btn.textContent='حذف';
-  btn.className='red';
-  btn.style.width='60px';
-  btn.onclick=()=>{
-   salafs.splice(i,1);
-   renderSalafs();
-   calc();
-  };
-  div.append(span,btn);
-  $('salafList').append(div);
- });
-}
-function addSalaf(){
- let id=Number($('workerSelect').value);
- let w=workers.find(x=>x.id===id);
- let amount=num($('salafAmount').value);
- if(!w){notify('اختار العامل');return}
- if(amount<=0){notify('اكتب مبلغ السلفة');return}
- salafs.push({workerId:id,workerName:w.name,amount});
- $('salafAmount').value='';
- renderSalafs();
- calc();
- notify('تمت إضافة السلفة');
-}
-function saveDay(){
- let date=$('dateInput').value||today();
- let work=num($('work').value),buy=num($('buy').value);
- let totalSalaf=salafs.reduce((a,x)=>a+x.amount,0);
- let record={date,work,buy,salafList:salafs.map(x=>({...x})),totalSalaf,net:work-buy-totalSalaf};
- days=days.filter(x=>x.date!==date);
- days.push(record);
- days.sort((a,b)=>b.date.localeCompare(a.date));
- if(!save('kafi_days',days))return;
- workers.forEach(w=>{
-  if(date<(w.start||'0000-00-00'))return;
-  let rec=attendance.find(a=>a.workerId===w.id&&a.date===date);
-  if(!rec)attendance.push({workerId:w.id,workerName:w.name,date,status:'present',auto:true});
- });
- if(!save('kafi_attendance',attendance))return;
- notify('تم حفظ حساب اليوم بنجاح');
- renderWorkers();
- renderArchive();
-}
-function addWorker(){
- let name=$('wName').value.trim();
- let daily=num($('wDaily').value);
- if(!name||daily<=0){notify('أدخل الاسم واليومية');return}
- workers.push({id:Date.now()+Math.floor(Math.random()*1000),name,daily,phone:$('wPhone').value,job:$('wJob').value,start:$('wStart').value||today(),lastPaid:''});
- if(!save('kafi_workers',workers))return;
- ['wName','wDaily','wPhone','wJob','wStart'].forEach(x=>$(x).value='');
- closeModal('addModal');
- renderWorkers();renderSelect();
- notify('تم إضافة العامل');
-}
-function stats(w){
- let last=w.lastPaid||'0000-00-00';
- let present=0,absent=0,salaf=0;
- attendance.forEach(a=>{
-  if(a.workerId!==w.id||a.date<=last)return;
-  if(a.status==='present')present++;
-  else if(a.status==='absent')absent++;
- });
- days.forEach(d=>{
-  if(d.date<=last)return;
-  (d.salafList||[]).forEach(s=>{
-   if(s.workerId===w.id)salaf+=num(s.amount);
-  });
- });
- let total=present*num(w.daily);
- return {present,absent,salaf,total,remain:total-salaf};
-}
-function renderSelect(){
- let s=$('workerSelect'),v=s.value;
- s.innerHTML='<option value="">اختار العامل</option>';
- workers.forEach(w=>{
-  let o=document.createElement('option');
-  o.value=w.id;o.textContent=w.name;s.append(o);
- });
- s.value=v;
-}
-function renderWorkers(){
- renderSelect();
- $('workersList').innerHTML='';
- if(!workers.length){$('workersList').textContent='لا يوجد عمال';return}
- workers.forEach(w=>{
-  let st=stats(w),div=document.createElement('div');
-  div.className='card worker';
-  let title=document.createElement('b');title.textContent=w.name;
-  let info=document.createElement('p');
-  info.textContent='اليومية: '+w.daily+' | أيام العمل: '+st.present+' | الغياب: '+st.absent;
-  let money=document.createElement('p');
-  money.textContent='السلف: '+st.salaf+' | المستحق: '+st.remain+' شيكل';
-  let buttons=document.createElement('div');buttons.className='row';
-  buttons.append(makeButton('غياب','red',()=>addAbsent(w.id)),makeButton('تعديل','gray',()=>openEdit(w.id)),makeButton('تم الدفع','orange',()=>paidWorker(w.id)),makeButton('واتساب','gray',()=>shareWorker(w.id)),makeButton('حذف','red',()=>deleteWorker(w.id)));
-  div.append(title,info,money,buttons);
-  $('workersList').append(div);
- });
-}
-function makeButton(text,cls,fn){
- let b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b;
-}
-function addAbsent(id){
- let date=$('dateInput').value||today();
- attendance=attendance.filter(a=>!(a.workerId===id&&a.date===date));
- let w=workers.find(x=>x.id===id);
- attendance.push({workerId:id,workerName:w.name,date,status:'absent'});
- if(save('kafi_attendance',attendance)){renderWorkers();notify('تم تسجيل الغياب')}
-}
-function openEdit(id){
- let w=workers.find(x=>x.id===id);if(!w)return;
- editId=id;
- $('eName').value=w.name;$('eDaily').value=w.daily;
- $('ePhone').value=w.phone||'';$('eJob').value=w.job||'';
- openModal('editModal');
-}
-function saveEdit(){
- let w=workers.find(x=>x.id===editId);if(!w)return;
- if(!$('eName').value.trim()||num($('eDaily').value)<=0){notify('تأكد من الاسم واليومية');return}
- w.name=$('eName').value.trim();w.daily=num($('eDaily').value);
- w.phone=$('ePhone').value;w.job=$('eJob').value;
- if(save('kafi_workers',workers)){closeModal('editModal');renderWorkers();notify('تم التعديل')}
-}
-function paidWorker(id){
- let w=workers.find(x=>x.id===id),st=stats(w);
- if(!confirm('تأكيد دفع '+st.remain+' شيكل للعامل '+w.name+'؟'))return;
- w.lastPaid=today();
- if(save('kafi_workers',workers)){renderWorkers();notify('تم تسجيل الدفع')}
-}
-function deleteWorker(id){
- if(!confirm('هل أنت متأكد من حذف العامل؟'))return;
- workers=workers.filter(w=>w.id!==id);
- attendance=attendance.filter(a=>a.workerId!==id);
- if(save('kafi_workers',workers)&&save('kafi_attendance',attendance)){renderWorkers();renderSelect();notify('تم حذف العامل')}
-}
-function whatsapp(t){
- location.href='https://wa.me/?text='+encodeURIComponent(t);
-}
-function shareWorker(id){
- let w=workers.find(x=>x.id===id),s=stats(w);
- whatsapp('🧾 كشف العامل - ماركت الكافي\nالعامل: '+w.name+'\nاليومية: '+w.daily+'\nأيام العمل: '+s.present+'\nالغياب: '+s.absent+'\nالسلف: '+s.salaf+'\nالمستحق: '+s.remain+' شيكل');
-}
-function shareDay(){
- let w=num($('work').value),b=num($('buy').value);
- let st=salafs.reduce((a,x)=>a+x.amount,0);
- whatsapp('🧾 فاتورة اليوم - ماركت الكافي\nالتاريخ: '+fmt($('dateInput').value)+'\nالشغل: '+w+' شيكل\nالمشتريات: '+b+' شيكل\nالسلف: '+st+' شيكل\nالصافي: '+(w-b-st)+' شيكل');
-}
-function filterDays(n){
- if(!n){filterFrom=null;filterTo=null}
- else{
-  let d=new Date();d.setDate(d.getDate()-n+1);
-  filterFrom=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  filterTo=today();
- }
- renderArchive();
-}
-function renderArchive(){
- let q=$('searchDate').value.trim();
- let rows=days.filter(d=>{
-  if(q&&!d.date.includes(q)&&fmt(d.date)!==q)return false;
-  if(!q&&filterFrom&&(d.date<filterFrom||d.date>filterTo))return false;
-  return true;
- });
- let w=0,b=0,s=0,n=0;
- rows.forEach(d=>{w+=num(d.work);b+=num(d.buy);s+=num(d.totalSalaf);n+=num(d.work)-num(d.buy)-num(d.totalSalaf)});
- $('aWork').textContent=w+' شيكل';$('aBuy').textContent=b+' شيكل';
- $('aSalaf').textContent=s+' شيكل';$('aNet').textContent=n;
- $('archiveList').innerHTML='';
- rows.forEach(d=>{
-  let div=document.createElement('div');div.className='card';
-  let title=document.createElement('b');title.textContent=dayName(d.date)+' | '+fmt(d.date);
-  let p=document.createElement('p');p.textContent='الشغل: '+d.work+' | المشتريات: '+d.buy+' | السلف: '+d.totalSalaf;
-  let net=document.createElement('p');net.textContent='الصافي: '+(num(d.work)-num(d.buy)-num(d.totalSalaf))+' شيكل';
-  let buttons=document.createElement('div');buttons.className='row';
-  buttons.append(makeButton('عرض / تعديل','orange',()=>{$('dateInput').value=d.date;loadDay();page('today')}),makeButton('إرسال الفاتورة','gray',()=>shareArchiveDay(d)));
-  div.append(title,p,net,buttons);$('archiveList').append(div);
- });
- if(!rows.length)$('archiveList').textContent='لا توجد أيام';
-}
-function shareArchiveDay(d){
- let st=d.totalSalaf||0;
- let t='🧾 فاتورة يوم - ماركت الكافي\nالتاريخ: '+fmt(d.date)+'\nالشغل: '+d.work+'\nالمشتريات: '+d.buy+'\nالسلف: '+st+'\nالصافي: '+(num(d.work)-num(d.buy)-num(st))+' شيكل';
- (d.salafList||[]).forEach(s=>{t+='\n'+s.workerName+': '+s.amount+' شيكل'});
- whatsapp(t);
-}
-function shareArchive(){
- let w=0,b=0,s=0,n=0;
- days.forEach(d=>{w+=num(d.work);b+=num(d.buy);s+=num(d.totalSalaf);n+=num(d.work)-num(d.buy)-num(d.totalSalaf)});
- whatsapp('📁 فاتورة الأرشيف - ماركت الكافي\nالشغل: '+w+'\nالمشتريات: '+b+'\nالسلف: '+s+'\nالصافي: '+n+' شيكل');
-}
-function hisabPeriod(n){
- let f=new Date();f.setDate(f.getDate()-n+1);
- hisabFrom=f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0');
- hisabTo=today();$('fromDate').value=hisabFrom;$('toDate').value=hisabTo;renderHisab();
-}
-function customHisab(){
- let f=$('fromDate').value,t=$('toDate').value;
- if(!f||!t||f>t){notify('تأكد من التاريخين');return}
- hisabFrom=f;hisabTo=t;renderHisab();
-}
-function hisabData(){
- let rows=days.filter(d=>d.date>=hisabFrom&&d.date<=hisabTo);
- let work=0,buy=0;
- rows.forEach(d=>{work+=num(d.work);buy+=num(d.buy)});
- let profit=work-buy;
- return {rows,work,buy,profit,half:profit/2};
-}
-function renderHisab(){
- let x=hisabData();
- $('hisabResult').innerHTML='<div class="box"><h3>الفترة: '+fmt(hisabFrom)+' إلى '+fmt(hisabTo)+'</h3><div class="line">مجموع الشغل <b>'+x.work+'</b></div><div class="line">المشتريات <b>- '+x.buy+'</b></div><div class="net">المربح: '+x.profit+' شيكل</div><div class="line">أبو فارس <b>'+x.half+' شيكل</b></div><div class="line">أبو لطفي <b>'+x.half+' شيكل</b></div><p class="small">السلف لا تُخصم من هذا الحساب.</p></div>';
-}
-function shareHisab(){
- let x=hisabData();
- whatsapp('🧾 فاتورة تقسيم المربح - ماركت الكافي\nالفترة: '+fmt(hisabFrom)+' إلى '+fmt(hisabTo)+'\nالشغل: '+x.work+'\nالمشتريات: '+x.buy+'\nالمربح: '+x.profit+'\nأبو فارس: '+x.half+' شيكل\nأبو لطفي: '+x.half+' شيكل\nالسلف غير مخصومة.');
-}
-function backup(){
- let data={workers,days,attendance};
- let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
- let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kafi-backup.json';a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),1000);
- notify('تم تجهيز النسخة الاحتياطية');
-}
-function restoreBackup(e){
- let file=e.target.files[0];if(!file)return;
- let r=new FileReader();
- r.onload=()=>{
-  try{
-   let d=JSON.parse(r.result);
-   if(!Array.isArray(d.workers)||!Array.isArray(d.days)||!Array.isArray(d.attendance))throw Error();
-   if(!confirm('سيتم استبدال البيانات الحالية بالنسخة الاحتياطية. متابعة؟'))return;
-   workers=d.workers;days=d.days;attendance=d.attendance;
-   if(save('kafi_workers',workers)&&save('kafi_days',days)&&save('kafi_attendance',attendance)){
-    renderWorkers();renderSelect();renderArchive();notify('تم استرجاع البيانات');
-   }
-  }catch(err){notify('ملف النسخة الاحتياطية غير صالح')}
- };
- r.readAsText(file);
-}
-function init(){
- workers=load('kafi_workers',[]);
- days=load('kafi_days',[]);
- attendance=load('kafi_attendance',[]);
- $('dateInput').value=today();
- $('dateInput').addEventListener('change',loadDay);
- loadDay();renderSelect();renderWorkers();renderArchive();
- $('fromDate').value=today();$('toDate').value=today();renderHisab();
-}
-init();
+let D=JSON.parse(localStorage.getItem('rawaQ26')||'{"stock":{"سكر":20,"نسكافيه":15,"معسل":10,"كولا":24,"كابتشينو":12,"شاي":20},"sales":[],"buys":[],"uses":[],"rents":[],"workers":[],"invs":[]}');
+function save(){localStorage.setItem('rawaQ26',JSON.stringify(D));render()}
+function today(){return new Date().toLocaleDateString('ar-EG')}
+function timeNow(){return new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
+setInterval(()=>document.getElementById('clock').textContent=timeNow(),1000);
+document.getElementById('todayDate').textContent=today();
+function show(p,btn){['home','stock','rent','workers'].forEach(x=>document.getElementById('p-'+x).classList.toggle('hidden',x!==(p==='home'?'home':p==='stock'?'stock':p==='rent'?'rent':'workers')));document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on')}
+function quickAdd(){let n=prompt('شو الشغل الجديد؟');if(n){D.sales.push({n,amt:0,w:'',t:timeNow(),d:today()});save()}}
+function addSale(){let n=document.getElementById('saleItem').value||'شغل اليوم';let a=+document.getElementById('saleAmt').value||0;let w=document.getElementById('saleWorker').value;if(!a)return alert('اكتب المبلغ');D.sales.push({n,amt:a,w,t:timeNow(),d:today()});save();document.getElementById('saleItem').value='';document.getElementById('saleAmt').value=''}
+function addBuy(){let it=document.getElementById('buyItem').value;let q=+document.getElementById('buyQty').value||1;let p=+document.getElementById('buyPrice').value||0;D.stock[it]=(D.stock[it]||0)+q;D.buys.push({it,q,p,t:timeNow(),d:today()});save()}
+function addItem(){let n=document.getElementById('newItem').value.trim();if(!n)return;D.stock[n]=D.stock[n]||0;save();document.getElementById('newItem').value=''}
+function addUse(){let it=document.getElementById('useItem').value;let q=+document.getElementById('useQty').value||0;if(!q)return alert('اكتب الكمية');D.stock[it]=Math.max(0,(D.stock[it]||0)-q);D.uses.push({it,q,t:timeNow(),d:today()});save()}
+function addRent(){let n=document.getElementById('rentName').value||'إيجار';let tot=+document.getElementById('rentTotal').value||0;let paid=+document.getElementById('rentPaid').value||0;D.rents.push({n,tot,paid,left:tot-paid,t:timeNow(),d:today()});save()}
+function addWorker(){let n=document.getElementById('wName').value.trim();if(!n)return;D.workers.push(n);save();document.getElementById('wName').value=''}
+function saveInv(){let note=document.getElementById('invNote').value;D.invs.push({d:today(),t:timeNow(),note,sales:D.sales.filter(s=>s.d===today()).reduce((a,b)=>a+b.amt,0),buys:D.buys.filter(s=>s.d===today()).reduce((a,b)=>a+b.p,0)});save();alert('تم حفظ فاتورة اليوم ✅')}
+function sendWA(){let s=D.sales.filter(x=>x.d===today()).reduce((a,b)=>a+b.amt,0);let b=D.buys.filter(x=>x.d===today()).reduce((a,b)=>a+b.p,0);let txt=`رواق - فاتورة ${today()}%0Aشغل اليوم: ${s} ₪%0Aمشتريات: ${b} ₪%0Aصافي ربح: ${s-b} ₪`;window.open('https://wa.me/?text='+txt)}
+function render(){
+let td=today();let s=D.sales.filter(x=>x.d===td).reduce((a,b)=>a+b.amt,0);let b=D.buys.filter(x=>x.d===td).reduce((a,b)=>a+b.p,0);let r=D.rents.filter(x=>x.d===td).reduce((a,x)=>a+x.paid,0);
+document.getElementById('hSales').textContent=s;document.getElementById('hBuy').textContent=b;document.getElementById('hRent').textContent=r;document.getElementById('hProfit').textContent=(s+r-b)+' ₪';
+document.getElementById('hSalesTime').textContent=D.sales.length?D.sales[D.sales.length-1].t:'--:--';
+document.getElementById('hBuyTime').textContent=D.buys.length?D.buys[D.buys.length-1].t:'--:--';
+let opts=Object.keys(D.stock).map(k=>`<option>${k}</option>`).join('');document.getElementById('buyItem').innerHTML=opts;document.getElementById('useItem').innerHTML=opts;
+document.getElementById('stockList').innerHTML=Object.entries(D.stock).map(([k,v])=>`<div class="item"><b>${k}</b><span class="badge">${v} متوفر</span></div>`).join('');
+document.getElementById('salesList').innerHTML=D.sales.slice(-10).reverse().map(x=>`<div class="item"><span>${x.n} - ${x.w||''} <br><small>${x.d} | ${x.t}</small></span><b>${x.amt} ₪</b></div>`).join('');
+document.getElementById('buyList').innerHTML=D.buys.slice(-10).reverse().map(x=>`<div class="item"><span>${x.it} × ${x.q}<br><small>${x.d} | ${x.t}</small></span><b>${x.p} ₪</b></div>`).join('');
+document.getElementById('useList').innerHTML=D.uses.slice(-10).reverse().map(x=>`<div class="item"><span>استهلاك ${x.it} × ${x.q}<br><small>${x.d} | ${x.t}</small></span><b>خصم تلقائي</b></div>`).join('');
+document.getElementById('rentList').innerHTML=D.rents.map((x,i)=>`<div class="item"><span><b>${x.n}</b><br><small>الكلي ${x.tot} - مدفوع ${x.paid} - <b style="color:#dc2626">باقي ${x.left} ₪</b> | ${x.d}</small></span><button class="del" onclick="D.rents.splice(${i},1);save()">حذف</button></div>`).join('');
+document.getElementById('workerList').innerHTML=D.workers.map(w=>{let tot=D.sales.filter(s=>s.w===w).reduce((a,b)=>a+b.amt,0);return `<div class="item"><b>👷 ${w}</b><span class="badge">${tot} ₪ مبيعات</span></div>`}).join('');
+document.getElementById('invList').innerHTML=D.invs.slice(-5).reverse().map(x=>`<div class="item"><span>فاتورة ${x.d} | ${x.t}<br><small>${x.note||''}</small></span><b>${x.sales-x.buys} ₪ ربح</b></div>`).join('');
+}render();
 </script>
 </body>
-</html>
+ </html>
